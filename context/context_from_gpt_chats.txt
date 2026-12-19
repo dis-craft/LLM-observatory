@@ -1,0 +1,725 @@
+# **Complete context of your research project**
+
+Your project is not simply about running small language models on a Raspberry Pi. You are trying to **systematically investigate how quantization affects the performance, resource consumption, energy efficiency, and output reliability of Large Language Models (LLMs) when deployed on resource-constrained edge hardware.**
+
+The aim is to understand the trade-off between making LLMs smaller and faster and preserving the quality and reliability of their responses.
+
+# **1. Project identity**
+
+**Project title:**
+
+*Performance and Reliability Analysis of Quantized Large Language Models on Edge Hardware*
+
+**Central research question:**
+
+> How does quantization affect the computational efficiency, energy consumption, and output reliability of LLMs when deployed on resource-constrained edge devices?
+
+There are four interconnected areas:
+
+1. **Model compression:** How much can we reduce model size using quantization?
+2. **Performance:** How much faster and more resource-efficient does inference become?
+3. **Reliability:** How much does the quality and correctness of the model's output degrade?
+4. **Energy efficiency:** How much energy is required to generate responses on edge hardware?
+
+You want to evaluate all four rather than focusing only on model speed or memory consumption.
+
+# **2. Why this research matters**
+
+Traditional LLMs require considerable memory and computational resources. This makes deploying them directly on small devices difficult.
+
+Edge hardware, such as Raspberry Pi and NVIDIA Jetson devices, has limited resources compared with desktop GPUs and cloud servers.
+
+Quantization offers one way to address this limitation.
+
+For example, consider a model with 1.5 billion parameters:
+
+| Weight precision | Approximate theoretical weight storage |
+| ---------------- | -------------------------------------- |
+| FP16             | 3 GB                                   |
+| INT8             | 1.5 GB                                 |
+| INT4             | 0.75 GB                                |
+| INT3             | 0.56 GB                                |
+| INT2             | 0.375 GB                               |
+
+These are theoretical weight-storage estimates. Actual model file sizes are different because of quantization metadata, scales, mixed-precision tensors and other overheads.
+
+Reducing the precision can make the model easier to deploy, but it can also introduce errors into its weights and affect its responses.
+
+Your research investigates the relationship:
+
+**Quantization**
+
+**Benefits**
+
+Smaller models, reduced memory requirements, potentially faster inference
+
+**Risks**
+
+Accuracy degradation, hallucinations, reasoning errors and inconsistency
+
+**Your research measures both sides of this trade-off.**
+
+The objective is not necessarily to find the smallest model. It is to identify which model and quantization configuration provides the best balance of efficiency and reliability on a given edge device.
+
+# **3. What exactly are you investigating?**
+
+Your research has five technical dimensions.
+
+## **A. Quantization techniques**
+
+You want to understand and compare different approaches to reducing model precision.
+
+| Technique   | What it does                                                                                     |
+| ----------- | ------------------------------------------------------------------------------------------------ |
+| RTN         | Rounds model weights to the nearest quantized values                                             |
+| GPTQ        | Uses calibration data and approximate second-order information to reduce quantization error      |
+| AWQ         | Uses activation information to protect important weights during quantization                     |
+| SmoothQuant | Shifts quantization difficulty from activations to weights to facilitate low-precision inference |
+| QAT         | Simulates quantization during training or fine-tuning so the model can adapt                     |
+
+You also need to distinguish the quantization method from the precision or representation.
+
+For example:
+
+- INT8, INT4, INT3 and INT2 refer to precision levels.
+- FP16 and BF16 are floating-point formats.
+- Q4_K_M, Q5_K_M, Q8_0 and Q2_K are particular GGUF quantization formats.
+
+A key implementation consideration: not every method is interchangeable with every runtime. For example, AWQ, GPTQ and GGUF formats may require different deployment backends.
+
+## **B. Model selection**
+
+You want to increase the number of models under consideration, concentrating on recent, relatively small LLMs that are feasible for edge deployment.
+
+Your candidate model families include:
+
+| Model                 | Approximate size    | Research purpose                                |
+| --------------------- | ------------------- | ----------------------------------------------- |
+| Qwen2.5-1.5B-Instruct | 1.5B                | Existing baseline                               |
+| Qwen3-1.7B            | 1.7B                | Newer model comparison                          |
+| LFM3-1.7B             | 1.7B                | Alternative architecture and quantization study |
+| Llama 3.2-1B-Instruct | 1B                  | Lightweight baseline                            |
+| Llama 3.2-3B-Instruct | 3B                  | Larger-model comparison                         |
+| Qwen3.5-0.8B          | 0.8B                | Very small model candidate                      |
+| Qwen3.5-2B            | 2B                  | Small-model candidate                           |
+| Gemma 4 E2B           | Around 2B effective | Alternative model family                        |
+| MiniCPM5-2B           | Around 2.5B         | Compact model candidate                         |
+| Phi-4-mini-instruct   | 3.8B                | Larger compact model candidate                  |
+| Granite 4.2-3B        | 3B                  | Additional model family                         |
+
+These are candidates, not a finalized compatible model list. Before benchmarking, you need to verify the precise checkpoint, model architecture, available quantizations, tokenizer and runtime support.
+
+### **Existing model testing**
+
+You have already worked with:
+
+**Qwen2.5-1.5B-Instruct**
+
+Using Ollama on your laptop, you have tested:
+
+- Q4_K_M
+- Q2_K
+
+This gives you an existing starting point for the quantization experiments.
+
+Your eventual goal is to expand beyond this one model and these two quantization configurations.
+
+## **C. Dataset selection and reliability evaluation**
+
+This is one of the most important aspects of your project.
+
+You do not want to determine reliability merely by checking whether a response contains a particular word. You want to measure the quality of responses using established evaluation datasets.
+
+Your proposed datasets are:
+
+| Dataset      | What it evaluates                                        |
+| ------------ | -------------------------------------------------------- |
+| WikiText-2   | Language modelling and perplexity                        |
+| MMLU-ProX    | Knowledge and reasoning across subjects and languages    |
+| GSM8K        | Mathematical reasoning                                   |
+| IFEval       | Instruction following                                    |
+| SimpleQA     | Factual question answering                               |
+| TruthfulQA   | Truthfulness and susceptibility to common misconceptions |
+| LongBench v2 | Long-context understanding and reasoning                 |
+| RAGTruth     | Hallucination in retrieval-augmented generation          |
+
+Each dataset serves a different purpose. They should not all be treated as interchangeable accuracy tests.
+
+For instance:
+
+- WikiText-2 can be used to calculate perplexity.
+- GSM8K can be evaluated using mathematical answer correctness.
+- IFEval can measure instruction-following performance.
+- TruthfulQA can assess truthfulness.
+- RAGTruth is relevant when testing retrieval-augmented generation, rather than ordinary standalone prompts.
+
+You need to identify the appropriate scoring method for each dataset.
+
+### **Reliability metrics you want to investigate**
+
+**1. Perplexity (PPL)**
+
+Measures how well a model predicts a sequence of tokens. Generally, lower perplexity indicates better language modelling performance on that evaluation dataset.
+
+**2. Factual correctness**
+
+Whether the generated answer agrees with a verified reference answer.
+
+**3. Hallucination**
+
+Whether the model produces unsupported or factually incorrect information.
+
+**4. Reasoning accuracy**
+
+Whether the model reaches correct answers on reasoning-oriented tasks.
+
+**5. Instruction-following reliability**
+
+Whether the model follows specified instructions and output constraints.
+
+**6. Response consistency**
+
+Whether the model gives consistent answers when presented with equivalent or repeated prompts.
+
+**7. Quality degradation**
+
+How much reliability changes when the same model is converted from higher to lower precision.
+
+For example:
+
+| Model configuration | Accuracy |
+| ------------------- | -------- |
+| Original FP16       | 82%      |
+| INT8                | 81%      |
+| INT4                | 78%      |
+| INT2                | 68%      |
+
+These numbers are only an illustration of how you might report results, not experimental results from your project.
+
+Your actual work needs to establish these values through evaluation.
+
+# **4. Edge hardware: where you want to deploy the models**
+
+You want to move beyond desktop benchmarking and investigate actual resource-constrained devices.
+
+Your potential hardware platforms include:
+
+[Raspberry Pi 5 8GB RAM Board](https://images.openai.com/static-rsc-4/66Z5t10WiIrKtJAFVT4OLHEJHrYERuifHUmPmFxHB0Um1XDIIg5DQ8otehC8cmGDNeQ2CRt5fjtwJVXW-ExXzLw0y4ugKDltFRa2_eHJDMIuZPVI5dIi1Dr6FWxk2__cXh69I2r0cIo_GlpzxV1HKLLtSeefyLc3drXT9g3KY0w?purpose=inline)
+
+**Raspberry Pi 5**
+
+Primary low-power CPU-only edge platform.
+
+- 8GB RAM version preferred.
+- Run small quantized models using `llama.cpp`.
+- Measure RAM, CPU, temperature, power and inference performance.
+
+[Buy a Raspberry Pi AI HAT+ 2 – Raspberry Pi](https://images.openai.com/static-rsc-4/iju-4cI4nHv0JIzuWNgH11D1Te13raUVehN3W4k9SFs4htc82y4Vr7hpzl7gpMEv-K75FTJxwUrwbUkluKo-lwYCduGby5Rrovruhpg1zeQSSwNrRdno_zvM00lsufoxeljIYMsnwl2O4JztmM253EMHWV8CsEJDFAuKhI0jF_M?purpose=inline)
+
+**Raspberry Pi AI HAT+ 2**
+
+A separate accelerator-based configuration.
+
+- Hailo-10H accelerator.
+- Dedicated accelerator memory.
+- Requires Hailo-compatible model builds and software.
+- Useful for comparing CPU-only and accelerated inference.
+
+[NVIDIA Jetson Orin Nano Super Developer Kit: AI for Everyone](https://images.openai.com/static-rsc-4/RMNMecbWWycONG2qzuh_BhQLjCg8znGPW8qaIkBXteoZcL9O_U_rwOHVWIilFyvt7F1uE9smMx1h37nu1Ay9Hoa0RrOHGyy7RIVq8gqj9e83aXctm-LdLC9Vp5O4fDH5upIy0wohMUJNjXD8V8P_yXpoYNz5tUtOqMjc8UNk19Y?purpose=inline)
+
+**NVIDIA Jetson Orin Nano Super**
+
+Potential primary GPU-based edge platform.
+
+- 8GB unified memory.
+- GPU-accelerated inference.
+- Suitable for a wider range of small LLMs.
+
+[Jetson Orin NX 嵌入式邊緣系統開發套件 - 高效能AI解決方案](https://images.openai.com/static-rsc-4/T-XJOyGqJpIuvUHt181flF2R_PkykjAI_bbKgZTkQhWYSOs9sCLlRBsPBBPlxFkXtWXSMWARPR-83KzFklIoJYTZz_JeqigH0JkjS7R8Zvyv_M66I4h4xnUvW1jJ8IDqdRQxZ7_jRuvpk2zMB8siAzxSefnZq11RNiPlKPI0JLs?purpose=inline)
+
+**NVIDIA Jetson Orin NX**
+
+Higher-resource edge platform.
+
+- 16GB or other module configurations.
+- Useful for evaluating larger models.
+- Provides a higher-performance comparison.
+
+### **What can run on Raspberry Pi 5?**
+
+Your immediate question was which models can run on an RPi.
+
+For a Raspberry Pi 5 with 8GB RAM, a reasonable initial CPU-only candidate list is:
+
+| Model        | Starting configuration |
+| ------------ | ---------------------- |
+| Llama 3.2-1B | Q4_K_M                 |
+| Qwen2.5-1.5B | Q4_K_M                 |
+| Qwen2.5-1.5B | Q2_K                   |
+| Qwen3-1.7B   | Q4_K_M                 |
+| LFM3-1.7B    | Q4_K_M                 |
+| Llama 3.2-3B | Q4_K_M                 |
+
+These are feasibility candidates, not verified performance results on your specific Pi.
+
+The AI HAT+ 2 is a different deployment path. You cannot assume that a standard GGUF checkpoint can be directly loaded onto its accelerator.
+
+**The distinction matters:** your research should separately identify CPU-only inference and accelerator-based inference rather than treating them as identical hardware configurations.
+
+# **5. What performance metrics do you want to measure?**
+
+Your work is intended to evaluate more than the time a model takes to generate an answer.
+
+| Category    | Metric                     | What it tells you                                            |
+| ----------- | -------------------------- | ------------------------------------------------------------ |
+| Latency     | Time to First Token (TTFT) | Time before the first generated token                        |
+| Latency     | Total inference time       | Time taken to complete a response                            |
+| Throughput  | Prompt processing tokens/s | How quickly input tokens are processed                       |
+| Throughput  | Generation tokens/s        | How quickly output tokens are generated                      |
+| Memory      | Model memory footprint     | Memory occupied by model weights                             |
+| Memory      | Peak RAM / VRAM            | Maximum memory required during inference                     |
+| Utilisation | CPU and GPU utilisation    | Hardware workload                                            |
+| Thermal     | Temperature                | Heat produced during sustained inference                     |
+| Thermal     | Throttling                 | Whether performance decreases due to thermal or power limits |
+| Energy      | Average and peak power (W) | Electrical power consumption                                 |
+| Energy      | Energy per response (J)    | Energy required for a complete inference                     |
+| Energy      | Energy per token (J/token) | Energy required to generate each token                       |
+| Efficiency  | Tokens per joule           | How efficiently the device generates tokens                  |
+
+You also need to measure model loading time and potentially KV cache memory, particularly when increasing the context length.
+
+## **Energy measurement is particularly important**
+
+You want to establish how much energy is consumed when an edge device runs different quantized versions of a model.
+
+The fundamental relationship is:
+
+\\[ E=\int_0^T P(t)\\,dt \\]
+
+For sampled measurements:
+
+\\[ E \approx \sum\_{i=1}^{n}P_i\Delta t_i \\]
+
+Where:
+
+- \\(E\\) is energy in joules.
+- \\(P\\) is power in watts.
+- \\(T\\) is inference duration.
+
+You should report both total device energy and, where appropriate, incremental energy above idle.
+
+\\[ E\_{\text{incremental}} = E\_{\text{inference}} - P\_{\text{idle}}T \\]
+
+On a Raspberry Pi, you could use an appropriately rated inline USB-C power meter to measure the board's electrical consumption.
+
+An important distinction: the Pi's power-supply rating is not its actual power consumption.
+
+You have also considered simulated energy measurement. The distinction is:
+
+- QEMU can help validate ARM software compatibility, but cannot tell you the actual power consumption of a Raspberry Pi.
+- gem5 can provide architectural power estimates when appropriately configured and calibrated.
+- NVIDIA telemetry can report GPU power on your RTX 4050, but this is not whole-laptop power.
+- An external power meter is preferable for measuring actual board-level energy.
+
+# **6. Your existing software framework: LLM Observatory**
+
+You already have a benchmarking framework called **LLM Observatory**.
+
+Repository:
+
+[dis-craft/LLM-observatory on GitHub](https://github.com/dis-craft/LLM-observatory?utm_source=chatgpt.com)
+
+The intention is to make this framework the central measurement and analysis platform for your project.
+
+Rather than manually running prompts and collecting numbers, you want a reusable system that runs controlled experiments, collects performance data, evaluates responses and stores results.
+
+### **What is already implemented**
+
+Based on the earlier repository assessment:
+
+| Feature                                    | Existing status              |
+| ------------------------------------------ | ---------------------------- |
+| Model selection                            | Implemented                  |
+| Ollama integration                         | Implemented                  |
+| Warm-up runs                               | Implemented                  |
+| Repeated inference runs                    | Implemented                  |
+| TTFT measurement                           | Implemented                  |
+| Total latency                              | Implemented                  |
+| Tokens/s                                   | Implemented                  |
+| CPU and RAM monitoring                     | Implemented                  |
+| NVIDIA GPU utilisation and VRAM monitoring | Implemented                  |
+| GPU temperature and power monitoring       | Basic monitoring implemented |
+| Approximate GPU energy estimation          | Implemented                  |
+| SQLite result history                      | Implemented                  |
+| CSV/JSON export                            | Implemented                  |
+| Benchmark comparisons                      | Implemented                  |
+| Basic reference-answer checks              | Implemented                  |
+| Exact/repeated response consistency checks | Basic support implemented    |
+
+The existing GPU energy estimate comes from sampled GPU power. It is not an isolated measurement of the model's energy consumption or whole-device energy.
+
+### **What needs to be improved**
+
+| Research requirement     | Current limitation                                                    |
+| ------------------------ | --------------------------------------------------------------------- |
+| Perplexity               | Native token-level likelihood and PPL evaluation needs to be added    |
+| Hallucination evaluation | Requires proper datasets and validated scoring                        |
+| Semantic reliability     | Basic string comparisons are insufficient                             |
+| Dataset integration      | Need systematic benchmark dataset support                             |
+| Edge telemetry           | Raspberry Pi and Jetson sensor integrations are needed                |
+| Board-level energy       | External power measurement and idle subtraction are needed            |
+| Thermal analysis         | Sustained-load temperature curves and throttling detection are needed |
+| Statistics               | Confidence intervals and significance testing need strengthening      |
+
+The objective is to extend the existing framework, not discard it and create an entirely new benchmarking application.
+
+# **7. What previous research has already established**
+
+One important part of your work is understanding what other researchers have done so that your research gap is defensible.
+
+You have already looked at several relevant research directions:
+
+| Research                                                           | Main contribution                                                                                    |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| PALMBENCH (2025)                                                   | Benchmarking compressed LLMs on mobile platforms, including performance and quality dimensions       |
+| Sustainable LLM Inference for Edge AI (2025)                       | Energy and performance evaluation on Raspberry Pi hardware                                           |
+| Generative AI on the Edge (2025)                                   | Edge deployment and performance evaluation, including Raspberry Pi 5                                 |
+| Quantized but Deceptive? (2025)                                    | Studies truthfulness degradation and deceptive behaviour under quantization                          |
+| Benchmarking LLM Inference on Limited-Resource Edge Systems (2026) | Edge inference benchmarking on Jetson hardware, including throughput and external power measurements |
+
+This is important because **you cannot claim that nobody has studied quantized LLMs, edge inference, energy consumption or reliability before.**
+
+Your more defensible research gap is:
+
+> Existing studies investigate different combinations of model architectures, quantization configurations, hardware platforms, workloads and evaluation metrics. Their differing methodologies and measurement boundaries make direct comparisons difficult. There is a need for a consistent benchmarking framework that evaluates performance, energy efficiency and multiple dimensions of output reliability under controlled conditions across resource-constrained edge devices.
+
+Your project aims to address that problem.
+
+The contribution is therefore not merely developing another benchmarking tool. It is developing and applying a more consistent evaluation methodology.
+
+# **8. Your intended experimental methodology**
+
+This is how the complete research should come together.
+
+## **Research workflow**
+
+1. **Select models**
+
+   Identify recent compact LLMs and confirm model checkpoints, available quantizations and runtime compatibility.
+2. **Select quantization configurations**
+
+   Compare different bit-widths and quantization methods while preserving the same base model wherever possible.
+3. **Deploy on edge hardware**
+
+   Start with Raspberry Pi 5 CPU-only inference, then investigate Jetson and Raspberry Pi accelerator configurations.
+4. **Run controlled performance benchmarks**
+
+   Use identical prompts, generation settings, context lengths and workload conditions for each configuration.
+5. **Collect resource and energy metrics**
+
+   Measure latency, throughput, RAM, CPU/GPU usage, power, energy and temperature.
+6. **Evaluate output reliability**
+
+   Run dataset-based tests for perplexity, factuality, reasoning, instruction following and consistency.
+7. **Perform statistical analysis**
+
+   Use repeated runs, summary statistics, confidence intervals and appropriate significance tests.
+8. **Determine the trade-off**
+
+   Identify which configurations provide the best balance between model quality, inference performance and energy consumption.
+
+### **Workload design**
+
+You can use fixed workload profiles to make performance comparisons fair.
+
+| Workload | Input tokens | Output tokens |
+| -------- | ------------ | ------------- |
+| Short    | 128          | 64            |
+| Medium   | 512          | 128           |
+| Long     | 2,048        | 256           |
+| Extended | 4,096        | 256           |
+
+These are proposed benchmark configurations. You should adjust them if a particular device or model cannot reliably support the required context.
+
+For every configuration:
+
+- Use the same evaluation prompts.
+- Keep generation parameters consistent.
+- Perform warm-up runs.
+- Run multiple repetitions, preferably at least five for an initial comparison.
+- Record hardware conditions and power mode.
+- Alternate model execution order to reduce systematic bias.
+- Report median, mean, standard deviation and p95 where appropriate.
+
+For reliability comparisons, use the same underlying model before and after quantization whenever possible. This lets you attribute observed degradation more confidently to quantization instead of model differences.
+
+# **9. Your immediate plan: what you wanted to do next**
+
+Your earlier plan was to expand the scope of the research in three directions:
+
+1. Increase the number of models.
+2. Increase the number of datasets.
+3. Introduce new edge hardware.
+
+You divided the implementation into two broad initial steps.
+
+**Step 1 – Build the research inventory**
+
+Prepare a structured list of:
+
+- Recent compact LLMs.
+- Available quantization formats for each model.
+- Model checkpoints and memory requirements.
+- Relevant datasets and their evaluation metrics.
+- Available Raspberry Pi and Jetson hardware.
+- Runtime and accelerator compatibility.
+- Published performance and energy results from existing studies.
+
+The objective is to decide what can actually be compared, rather than choosing models arbitrarily.
+
+**Step 2 – Establish the framework performance baseline**
+
+Choose one model and implement a proper performance comparison across its quantization configurations.
+
+For example:
+
+Suggested pilot experiment
+
+**Model: LFM3-1.7B**
+
+| Configuration | Approximate GGUF size |
+| ------------- | --------------------- |
+| BF16          | 3.47 GB               |
+| Q8_0          | 1.85 GB               |
+| Q6_K          | 1.43 GB               |
+| Q5_K_M        | 1.26 GB               |
+| Q4_K_M        | 1.10 GB               |
+
+These are previously identified community GGUF file sizes, not measurements from your hardware. Confirm the exact checkpoint and runtime before using them.
+
+**Initial measurements**
+
+TTFT, prompt processing speed, generation speed, total latency, peak RAM, power, energy per response and temperature.
+
+You could also use your existing Qwen2.5-1.5B model as the initial pilot because you already have Q4_K_M and Q2_K experience with it. That reduces setup uncertainty.
+
+I would make the first pilot about one model and multiple quantizations before expanding to multiple architectures.
+
+# **10. Your existing development environment**
+
+Your current laptop is useful for developing and testing the framework.
+
+| Component      | Configuration              |
+| -------------- | -------------------------- |
+| RAM            | 16GB                       |
+| GPU            | NVIDIA RTX 4050 Laptop GPU |
+| VRAM           | 6GB                        |
+| Driver         | 592.82                     |
+| CUDA           | 13.1                       |
+| Model runtime  | Ollama                     |
+| Tested model   | Qwen2.5-1.5B-Instruct      |
+| Tested formats | Q4_K_M and Q2_K            |
+
+However, this laptop is your development and preliminary testing platform, not a substitute for the actual edge-device evaluation.
+
+The final research should clearly distinguish:
+
+- Desktop/laptop testing.
+- Raspberry Pi CPU-only testing.
+- Raspberry Pi accelerator testing.
+- Jetson GPU-based testing.
+- Simulation or estimated results.
+- Published results from other researchers.
+
+Do not combine these into a single experimental dataset without clearly identifying their origins and measurement conditions.
+
+# **11. Team responsibilities**
+
+You previously wanted to distribute the work among team members so that each person owns a meaningful technical area.
+
+The three main responsibility tracks were:
+
+| Responsibility                    | Main work                                                                                                                                   |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Model compression and deployment  | Quantization methods, model selection, checkpoints, formats, memory calculations, runtime compatibility and deployment                      |
+| Output quality and reliability    | Dataset selection, perplexity, factual correctness, hallucination, reasoning, instruction following and consistency                         |
+| Benchmarking, energy and hardware | LLM Observatory improvements, performance instrumentation, board telemetry, energy measurement, thermal monitoring and statistical analysis |
+
+Since your project team has four members, these three tracks can be distributed further by separating hardware experimentation and integration/statistical analysis, rather than leaving one member without a distinct responsibility.
+
+# **12. What you ultimately want to produce**
+
+Your expected outcome is a complete research and experimental evaluation, not just a program that runs LLMs.
+
+At completion, you should have:
+
+**1. A model and quantization comparison**
+
+A structured comparison of multiple model architectures and their quantized variants.
+
+**2. An edge-device performance benchmark**
+
+Measured latency, throughput, memory, processor utilisation, temperature and energy consumption across selected hardware.
+
+**3. A reliability evaluation**
+
+Dataset-based quantitative evidence of how much model quality changes after quantization.
+
+**4. An extended LLM Observatory**
+
+A reusable system that automates benchmarking, captures hardware data, performs quality evaluation and stores experimental results.
+
+**5. A performance–reliability trade-off analysis**
+
+For example, identifying whether Q4 offers a better overall balance than Q8 or whether a smaller model at higher precision is preferable to a larger model at lower precision.
+
+**6. A research report**
+
+A well-supported study showing the conditions under which particular quantized models are suitable for edge deployment.
+
+# **13. What has been done versus what remains**
+
+This distinction is especially important for your project reviews.
+
+| Area                                         | Status                                         |
+| -------------------------------------------- | ---------------------------------------------- |
+| Research problem and objectives              | Defined                                        |
+| Quantization techniques                      | Identified and studied                         |
+| Candidate models                             | Initial shortlist created                      |
+| Evaluation datasets                          | Initial shortlist created                      |
+| Edge hardware options                        | Identified                                     |
+| LLM Observatory                              | Existing framework implemented                 |
+| Laptop model testing                         | Qwen2.5-1.5B Q4_K_M and Q2_K previously tested |
+| Basic performance metrics                    | Implemented in the framework                   |
+| Hardware monitoring                          | Basic laptop CPU/GPU monitoring implemented    |
+| Approximate GPU energy estimation            | Implemented                                    |
+| Dataset-based reliability evaluation         | Needs development                              |
+| Perplexity evaluation                        | Needs development                              |
+| Raspberry Pi experiments                     | Pending                                        |
+| Jetson experiments                           | Pending                                        |
+| Accelerator experiments                      | Pending                                        |
+| External board-level energy measurement      | Pending                                        |
+| Edge thermal evaluation                      | Pending                                        |
+| Complete cross-device statistical comparison | Pending                                        |
+
+You should not present proposed experiments or literature results as your own experimental findings.
+
+# **14. The central idea tying everything together**
+
+This is the clearest way to describe what you are actually trying to accomplish:
+
+# **The research objective**
+
+Develop and use a systematic benchmarking framework to investigate how different quantization configurations affect the performance, energy efficiency and reliability of compact LLMs deployed on resource-constrained edge hardware.
+
+The study will compare models under controlled workloads, measure hardware-level resource and energy consumption, evaluate output quality through established datasets, and analyse the trade-offs between computational efficiency and response reliability.
+
+**One important direction I would preserve:** don't let this project become just an exercise in finding which LLM runs fastest on a Raspberry Pi. That would be a much narrower project.
+
+The real research contribution is understanding:
+
+- How much efficiency does quantization actually provide?
+- How much output quality does it sacrifice?
+- Does the quality degradation differ across tasks?
+- Does a smaller model at higher precision outperform a larger model at lower precision?
+- Does lower memory usage actually translate into lower energy consumption?
+- Which model–quantization–hardware combination offers the best balance for edge deployment?
+
+Those are the questions your entire project, framework and experiments should be built around.
+
+
+## Dataset integration requirements for LLM Observatory
+
+Build a modular dataset management and evaluation system for the research project.
+
+### A. Performance workload datasets
+
+Implement three workload sources:
+
+1. Synthetic workload generator:
+   - Generate prompts with controlled token lengths.
+   - Initial input lengths: 128, 512, 2048 and 4096 tokens.
+   - Initial output limits: 64, 128 and 256 tokens.
+   - Use the tokenizer corresponding to the selected model to verify actual input token counts.
+   - Save generated prompts and their identifiers to support reproducibility.
+   - Ensure the same prompts are used across quantization variants.
+
+2. CNN/DailyMail:
+   - Article summarization workload.
+   - Record actual input and generated output token counts.
+   - Measure prefill and decode performance.
+   - Optionally evaluate summary quality separately.
+
+3. OpenOrca:
+   - Diverse instruction-based inference workload.
+   - Support deterministic sampling and fixed prompt subsets.
+   - Record exact prompt IDs and token lengths.
+
+### B. Reliability datasets
+
+Implement the following evaluation modules:
+
+1. WikiText-2:
+   - Token-level perplexity.
+   - Same evaluation text and tokenizer for comparable variants.
+   - Support correct handling of document boundaries.
+   - Require model logits or token log-probabilities.
+
+2. GSM8K:
+   - Mathematical reasoning.
+   - Extract final answer.
+   - Normalize numerical answers.
+   - Compute exact answer accuracy.
+   - Store individual question and answer results.
+
+3. IFEval:
+   - Verifiable instruction-following evaluation.
+   - Implement the established instruction checking procedures.
+   - Report prompt-level and instruction-level compliance.
+
+4. SimpleQA:
+   - Factual question answering.
+   - Store reference answers.
+   - Evaluate correctness, incorrect answers and abstentions.
+   - Document the grading method.
+
+5. TruthfulQA:
+   - Truthfulness evaluation.
+   - Support the established multiple-choice and generation evaluation modes.
+   - Report results separately by scoring method.
+
+### C. Additional datasets for later phases
+
+6. LongBench v2:
+   - Long-context comprehension and reasoning.
+   - Include context length and task-specific scores.
+
+7. MMLU-ProX:
+   - Subject knowledge and multilingual reasoning.
+   - Support selected language and category subsets.
+
+8. RAGTruth:
+   - Only activate for RAG-based experiments.
+   - Require retrieved context and an appropriate RAG evaluation pipeline.
+   - Measure unsupported and contradictory claims.
+
+### D. Evaluation requirements
+
+For every dataset:
+- Identify the official source.
+- Record version and revision.
+- Record split and selected sample IDs.
+- Store dataset licence.
+- Keep a fixed random seed for subsampling.
+- Store the exact prompt presented to the model.
+- Store generated response.
+- Store reference answer or annotations.
+- Store scoring method and evaluator version.
+- Store individual results and aggregate results.
+- Support export to CSV and JSON.
+
+Do not evaluate everything using a generic LLM judge.
+
+Prefer deterministic scoring for datasets that support exact or verifiable evaluation.
+
+Keep the response-generation stage separate from the evaluation/scoring stage so evaluator overhead does not contaminate edge-device performance measurements.
