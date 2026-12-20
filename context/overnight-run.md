@@ -1,6 +1,6 @@
 # Overnight run: build, prove, launch
 
-Read with `CLAUDE.md`. Where they differ, this file wins.
+If this differs from the project notes, this file wins.
 
 **Goal:** by morning, trustworthy GSM8K accuracy and GPU energy per correct answer for five versions of Qwen2.5-1.5B-Instruct. Everything else is optional.
 
@@ -8,7 +8,7 @@ Read with `CLAUDE.md`. Where they differ, this file wins.
 
 **Deadline:** 07:30 local time. The script must finish cleanly by then.
 
-## Claude budget (tight)
+## Usage budget (tight)
 
 - Core first. Optional parts get at most two fix attempts, then drop them and say so.
 - Don't re-plan, search the literature, use subagents, or read raw answers and long logs. Print counts and the last few lines only.

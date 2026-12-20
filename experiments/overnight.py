@@ -1,4 +1,4 @@
-"""Overnight benchmark runner. Needs no network and no Claude. Safe to kill and rerun: it resumes.
+"""Overnight benchmark runner. Needs no network. Safe to kill and rerun: it resumes.
 
   python experiments/overnight.py                     real run (data/runs/main)
   python experiments/overnight.py --run mini --mini 3 every stage, 3 questions per version
