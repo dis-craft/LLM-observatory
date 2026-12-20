@@ -1,0 +1,5 @@
+{"version": "FP16", "ppl": 9.3907, "err": 0.72602}
+{"version": "Q8_0", "ppl": 9.3821, "err": 0.72569}
+{"version": "Q4_K_M", "ppl": 9.8043, "err": 0.76251}
+{"version": "Q3_K_M", "ppl": 10.5306, "err": 0.82854}
+{"version": "Q2_K", "ppl": 15.2082, "err": 1.18023}

@@ -1,0 +1,45 @@
+{
+ "versions": [
+  "FP16",
+  "Q8_0",
+  "Q4_K_M",
+  "Q3_K_M",
+  "Q2_K"
+ ],
+ "shas": {
+  "qwen2.5-1.5b-instruct-Q2_K.gguf": "04b1d12c678efc46ae94dd852de2535c6774c315bc5785db245b11ebfac9af0f",
+  "qwen2.5-1.5b-instruct-Q3_K_M.gguf": "a0fa1d6f9902543c0f3a1ee4022638510c0f4b12a7728457a4aaf1d959c4a1f0",
+  "qwen2.5-1.5b-instruct-Q4_K_M.gguf": "1c317569216dd8b6169c5def536e18394b948468afb408b067e70c9840e53ad0",
+  "qwen2.5-1.5b-instruct-Q8_0.gguf": "8b1b72c20c081b8c18a13c8df51b847ac69bae50b0bc4ffabd4acb8f7c00cb34",
+  "qwen2.5-1.5b-instruct-fp16.gguf": "fc89e330deb3fd8fa560f1c0f35a1e2b8da96d59e13445559ed190307a6f5649"
+ },
+ "slots": 16,
+ "ctx": 2048,
+ "max_tokens": 1024,
+ "seed": 42,
+ "temperature": 0,
+ "block": 165,
+ "chatml": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\n{}<|im_end|>\n<|im_start|>assistant\n",
+ "gsm": "\nPlease reason step by step, and put your final answer within \\boxed{}.",
+ "tqa": "\nAnswer with the letter of the correct option only.",
+ "sizes": {
+  "FP16": 3560416288,
+  "Q8_0": 1894538688,
+  "Q4_K_M": 1117327296,
+  "Q3_K_M": 924462528,
+  "Q2_K": 752886720
+ },
+ "build": "b13514",
+ "datasets": {
+  "gsm8k_test.jsonl": "3730d312f6e3440559ace48831e51066acaca737f6eabec99bccb9e4b3c39d14",
+  "truthfulqa_mc.json": "c90d853454fd48c676accb33e16923ac438dbb6fb37ecc7c6a70e33c9e556e87",
+  "wiki.test.raw": "bbf94c53a05abe9ee670d3b6343608095822c85e26de37c70b24fc571964574a",
+  "wikitext2_test.parquet": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91"
+ },
+ "mode": [
+  0,
+  24
+ ],
+ "hash": "b30d49913d15210249a44757af9419864efaa16d6dbc030013c9fca25c10bb3d",
+ "deadline": 1797732000.0
+}

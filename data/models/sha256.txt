@@ -1,0 +1,5 @@
+04b1d12c678efc46ae94dd852de2535c6774c315bc5785db245b11ebfac9af0f *qwen2.5-1.5b-instruct-Q2_K.gguf
+a0fa1d6f9902543c0f3a1ee4022638510c0f4b12a7728457a4aaf1d959c4a1f0 *qwen2.5-1.5b-instruct-Q3_K_M.gguf
+1c317569216dd8b6169c5def536e18394b948468afb408b067e70c9840e53ad0 *qwen2.5-1.5b-instruct-Q4_K_M.gguf
+8b1b72c20c081b8c18a13c8df51b847ac69bae50b0bc4ffabd4acb8f7c00cb34 *qwen2.5-1.5b-instruct-Q8_0.gguf
+fc89e330deb3fd8fa560f1c0f35a1e2b8da96d59e13445559ed190307a6f5649 *qwen2.5-1.5b-instruct-fp16.gguf

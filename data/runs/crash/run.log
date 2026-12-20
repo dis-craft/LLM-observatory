@@ -1,0 +1,7 @@
+12-19 21:53:16 started, pid 22576, deadline 2026-12-20 07:30:00
+12-19 21:54:21 stopped leftover llama-server 12972
+12-19 21:54:21 started, pid 14136, deadline 2026-12-20 07:30:00
+12-19 21:54:25 another copy is already running; this one is exiting
+12-19 21:55:06 restarting llama-server for Q4_K_M: ConnectionError: ('Connection aborted.', ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, Non
+12-19 21:56:49 finished batch block 1 of 1
+12-19 21:56:59 finished

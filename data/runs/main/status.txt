@@ -1,0 +1,8 @@
+Updated:  2026-12-20 13:19:08
+Stage:    FINISHED
+Progress: truthfulqa block 1 of 1, Q2_K: 790/790 questions in this block
+Errors:   0   Server restarts: 0
+GPU:      74 C
+Estimated finish of this stage: 13:34
+Hard stop: Sun 18:00 (4.5 h left)
+Skipped:  none

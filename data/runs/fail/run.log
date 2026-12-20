@@ -1,0 +1,64 @@
+12-19 22:01:07 started, pid 12052, deadline 2026-12-20 07:30:00
+12-19 22:02:29 batch Q3_K_M question 501 failed 3 times: RuntimeError: simulated failure
+12-19 22:02:31 batch Q3_K_M question 51 failed 3 times: RuntimeError: simulated failure
+12-19 22:02:32 batch Q3_K_M question 209 failed 3 times: RuntimeError: simulated failure
+12-19 22:02:33 batch Q3_K_M question 1309 failed 3 times: RuntimeError: simulated failure
+12-19 22:02:34 batch Q3_K_M question 285 failed 3 times: RuntimeError: simulated failure
+12-19 22:02:35 batch Q3_K_M question 457 failed 3 times: RuntimeError: simulated failure
+12-19 22:02:36 batch Q3_K_M question 228 failed 3 times: RuntimeError: simulated failure
+12-19 22:02:37 batch Q3_K_M question 563 failed 3 times: RuntimeError: simulated failure
+12-19 22:02:37 batch block 1 of 1 Q3_K_M skipped: Traceback (most recent call last):
+  File "C:\Users\HP\Documents\GitHub\MINI-PROJ\experiments\overnight.py", line 404, in blocks
+    self.questions(stage, v, part, workers, b)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HP\Documents\GitHub\MINI-PROJ\experiments\overnight.py", line 377, in questions
+    raise BlockFailed("5 errors in a row")
+overnight.BlockFailed: 5 errors in a row
+
+12-19 22:03:07 finished batch block 1 of 1
+12-19 22:03:07 summary failed: Traceback (most recent call last):
+  File "C:\Users\HP\Documents\GitHub\MINI-PROJ\experiments\overnight.py", line 263, in summary
+    summarize.build(self.out, self.skipped)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HP\Documents\GitHub\MINI-PROJ\experiments\summarize.py", line 173, in build
+    o.update(batch_tps=tok / secs, batch_j_per_token=J / tok, batch_j_per_correct=J / tok * saved / max(o["correct"], 1), vram_mb=max(peaks), sampled_vs_counter=sam / J if J else 0)
+                                                     ~~^~~~~
+ZeroDivisionError: division by zero
+
+12-19 22:03:27 batch Q3_K_M question 501 failed 3 times: RuntimeError: simulated failure
+12-19 22:03:29 batch Q3_K_M question 51 failed 3 times: RuntimeError: simulated failure
+12-19 22:03:30 batch Q3_K_M question 209 failed 3 times: RuntimeError: simulated failure
+12-19 22:03:31 batch Q3_K_M question 1309 failed 3 times: RuntimeError: simulated failure
+12-19 22:03:32 batch Q3_K_M question 285 failed 3 times: RuntimeError: simulated failure
+12-19 22:03:33 batch Q3_K_M question 457 failed 3 times: RuntimeError: simulated failure
+12-19 22:03:34 batch Q3_K_M question 228 failed 3 times: RuntimeError: simulated failure
+12-19 22:03:35 batch Q3_K_M question 563 failed 3 times: RuntimeError: simulated failure
+12-19 22:03:35 batch block 1 of 1 Q3_K_M skipped: Traceback (most recent call last):
+  File "C:\Users\HP\Documents\GitHub\MINI-PROJ\experiments\overnight.py", line 404, in blocks
+    self.questions(stage, v, part, workers, b)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HP\Documents\GitHub\MINI-PROJ\experiments\overnight.py", line 377, in questions
+    raise BlockFailed("5 errors in a row")
+overnight.BlockFailed: 5 errors in a row
+
+12-19 22:03:35 SKIPPED batch block 1 of 1 Q3_K_M: BlockFailed: 5 errors in a row
+12-19 22:03:35 finished batch block 1 of 1
+12-19 22:03:36 summary failed: Traceback (most recent call last):
+  File "C:\Users\HP\Documents\GitHub\MINI-PROJ\experiments\overnight.py", line 263, in summary
+    summarize.build(self.out, self.skipped)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HP\Documents\GitHub\MINI-PROJ\experiments\summarize.py", line 173, in build
+    o.update(batch_tps=tok / secs, batch_j_per_token=J / tok, batch_j_per_correct=J / tok * saved / max(o["correct"], 1), vram_mb=max(peaks), sampled_vs_counter=sam / J if J else 0)
+                                                     ~~^~~~~
+ZeroDivisionError: division by zero
+
+12-19 22:03:36 summary failed: Traceback (most recent call last):
+  File "C:\Users\HP\Documents\GitHub\MINI-PROJ\experiments\overnight.py", line 263, in summary
+    summarize.build(self.out, self.skipped)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HP\Documents\GitHub\MINI-PROJ\experiments\summarize.py", line 173, in build
+    o.update(batch_tps=tok / secs, batch_j_per_token=J / tok, batch_j_per_correct=J / tok * saved / max(o["correct"], 1), vram_mb=max(peaks), sampled_vs_counter=sam / J if J else 0)
+                                                     ~~^~~~~
+ZeroDivisionError: division by zero
+
+12-19 22:03:36 finished

@@ -1,0 +1,2 @@
+# Keep saved data byte for byte, so its checksums stay valid
+data/** -text

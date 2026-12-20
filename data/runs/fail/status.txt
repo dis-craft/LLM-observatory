@@ -1,0 +1,8 @@
+Updated:  2026-12-19 22:03:36
+Stage:    FINISHED
+Progress: batch block 1 of 1, Q3_K_M: 3/8 questions in this block
+Errors:   16   Server restarts: 0
+GPU:      65 C
+Estimated finish of this stage: 22:03
+Hard stop: Sun 07:30 (9.3 h left)
+Skipped:  batch block 1 of 1 Q3_K_M: BlockFailed: 5 errors in a row

@@ -1,8 +1,16 @@
 .venv/
 __pycache__/
 *.py[cod]
-data/
 .env
 .env.*
 !.env.example
 *.log
+
+# Data: keep results, leave out large or temporary files
+!data/**/*.log
+data/models/*.gguf
+data/models/*.zip
+data/llama/
+data/**/server.pid
+data/runs/run.lock
+data/**/*.tmp
